@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CloudVirt – Cloud Computing and Virtualization</title>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+<header>
+  <h1>☁️ CloudVirt</h1>
+  <p>Cloud Computing and Virtualization lab: create virtual machines on one physical host, balance traffic, auto-scale and estimate cloud cost.</p>
+</header>
+<nav>
+  <button class="tab active" data-tab="vm">VM manager</button>
+  <button class="tab" data-tab="lb">Load balancer</button>
+  <button class="tab" data-tab="scale">Auto-scaling</button>
+  <button class="tab" data-tab="cost">Cost calculator</button>
+  <button class="tab" data-tab="learn">Concepts</button>
+</nav>
+<main>
+  <section id="vm" class="panel show">
+    <h2>Create a virtual machine</h2>
+    <p class="hint">The hypervisor slices the physical host into VMs. Running VMs use CPU + RAM; every VM uses disk.</p>
+    <input id="vmName" placeholder="VM name, e.g. app-server" maxlength="30">
+    <select id="vmOs">{% for o in os_list %}<option>{{ o }}</option>{% endfor %}</select>
+    <div class="grid3">
+      <label>vCPU<input id="vmCpu" type="number" min="1" max="16" value="2"></label>
+      <label>RAM (GB)<input id="vmRam" type="number" min="1" max="32" value="4"></label>
+      <label>Disk (GB)<input id="vmDisk" type="number" min="1" max="500" value="40"></label>
+    </div>
+    <div class="row"><button onclick="createVm()">Create VM</button></div>
+    <div id="vmResult" class="result"></div>
+    <h2 class="gap">Virtual machines</h2>
+    <div id="vmList"></div>
+  </section>
+
+  <section id="lb" class="panel">
+    <h2>Load balancer simulator</h2>
+    <p class="hint">Send requests and see how they are shared across the running VMs.</p>
+    <input id="lbReq" type="number" min="1" max="1000" value="100" placeholder="Number of requests">
+    <select id="lbAlgo">
+      <option value="round_robin">Round robin (one by one)</option>
+      <option value="least_loaded">Least loaded (weighted by vCPU)</option>
+    </select>
+    <div class="row"><button onclick="runLb()">Send requests</button></div>
+    <div id="lbResult" class="result"></div>
+  </section>
+
+  <section id="scale" class="panel">
+    <h2>Auto-scaling simulator</h2>
+    <p class="hint">Rule: load above 70% adds a VM (max 5). Load below 30% removes one auto-scaled VM.</p>
+    <label>Current average CPU load: <b id="loadVal">50</b>%
+      <input id="loadRange" type="range" min="0" max="100" value="50" oninput="$('loadVal').textContent=this.value"></label>
+    <div class="row"><button onclick="runScale()">Apply load</button></div>
+    <div id="scaleResult" class="result"></div>
+  </section>
+
+  <section id="cost" class="panel">
+    <h2>Cloud cost calculator (pay-as-you-go)</h2>
+    <p class="hint">Cloud bills only for what you use. Rates: ₹1.5 per vCPU-hour, ₹0.5 per GB RAM-hour, ₹0.01 per GB disk-hour.</p>
+    <div class="grid3">
+      <label>vCPU<input id="cCpu" type="number" min="0" value="2"></label>
+      <label>RAM (GB)<input id="cRam" type="number" min="0" value="4"></label>
+      <label>Disk (GB)<input id="cDisk" type="number" min="0" value="40"></label>
+    </div>
+    <input id="cHours" type="number" min="0" max="744" value="200" placeholder="Hours used this month (max 744)">
+    <div class="row"><button onclick="runCost()">Calculate cost</button></div>
+    <div id="costResult" class="result"></div>
+  </section>
+
+  <section id="learn" class="panel">
+    <h2>Key concepts</h2>
+    <h3>Cloud service models</h3>
+    <ul class="plain">
+      <li><b>IaaS</b>: rent virtual hardware (VMs, storage, network). Example: AWS EC2. This project simulates IaaS.</li>
+      <li><b>PaaS</b>: rent a platform to run your code. Example: Google App Engine.</li>
+      <li><b>SaaS</b>: use finished software over the internet. Example: Gmail.</li>
+    </ul>
+    <h3>Virtualization</h3>
+    <ul class="plain">
+      <li><b>Hypervisor</b>: software that creates and runs VMs on one physical machine.</li>
+      <li><b>Type 1 (bare-metal)</b>: runs directly on hardware. Examples: VMware ESXi, KVM, Hyper-V.</li>
+      <li><b>Type 2 (hosted)</b>: runs on top of an OS. Examples: VirtualBox, VMware Workstation.</li>
+      <li><b>VM vs container</b>: a VM has its own full OS (heavier, more isolated). A container shares the host OS kernel (lighter, starts faster).</li>
+    </ul>
+    <h3>Cloud features shown here</h3>
+    <ul class="plain">
+      <li><b>Resource pooling</b>: many VMs share one host's CPU, RAM and disk.</li>
+      <li><b>Elasticity</b>: auto-scaling adds or removes VMs as load changes.</li>
+      <li><b>Load balancing</b>: traffic is spread so no single VM is overloaded.</li>
+      <li><b>Measured service</b>: pay only for what you use.</li>
+    </ul>
+  </section>
+
+  <aside>
+    <h2>Host resources</h2>
+    <div id="hostBars"></div>
+    <div class="row between"><h2>Event log</h2>
+    <button class="ghost" onclick="clearLogs()">Clear log</button></div>
+    <ul id="logList"><li class="empty">No events yet.</li></ul>
+  </aside>
+</main>
+<script src="/static/script.js"></script>
+</body>
+</html>
